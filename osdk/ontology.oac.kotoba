@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for com-junkawasaki/fcdb
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology com.junkawasaki.fcdbenishiontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "com-junkawasaki/fcdb")
+  (:iri-base "https://itonami.cloud/ns/fcdb-enishi-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :fcdb-enishi-ontology/EnishiCrate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/crateName :fcdb-enishi-ontology/workspacePath :fcdb-enishi-ontology/edition :fcdb-enishi-ontology/isProductionReady :fcdb-enishi-ontology/lastBuildTimestamp])
+    (:invariant "Every EnishiCrate must declare exactly one categorical authority (persistence) or one graph responsibility (observation), never both.")
+    (:meaning "Bounded responsibility unit within the functorial-categorical architecture"))
+
+  (class :fcdb-enishi-ontology/QueryLanguage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/languageName :fcdb-enishi-ontology/grammarFile :fcdb-enishi-ontology/executorCrate :fcdb-enishi-ontology/avgLatencyMs :fcdb-enishi-ontology/isDeprecated])
+    (:invariant "Each QueryLanguage must map to exactly one executor crate; no language may share an executor with another language.")
+    (:meaning "Declarative interface binding between the graph layer and the categorical persistence layer"))
+
+  (class :fcdb-enishi-ontology/ValidationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/runTimestamp :fcdb-enishi-ontology/passed :fcdb-enishi-ontology/totalChecks :fcdb-enishi-ontology/failedChecks :fcdb-enishi-ontology/peakMemoryMb])
+    (:invariant "A ValidationRun is considered passed only when failedChecks equals zero and peakMemoryMb remains within the configured safety bound.")
+    (:meaning "Proof obligation ensuring functorial preservation and capability safety"))
+
+  (class :fcdb-enishi-ontology/DeploymentArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/artifactType :fcdb-enishi-ontology/chartVersion :fcdb-enishi-ontology/replicaCount :fcdb-enishi-ontology/ingressEnabled :fcdb-enishi-ontology/lastDeployTimestamp])
+    (:invariant "A DeploymentArtifact with ingressEnabled must declare a valid Ingress resource in its Kubernetes manifest.")
+    (:meaning "Operational envelope carrying the compiled system into the runtime environment"))
+
+  (class :fcdb-enishi-ontology/ResearchDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/documentTitle :fcdb-enishi-ontology/documentPath :fcdb-enishi-ontology/isPublished :fcdb-enishi-ontology/submissionDate :fcdb-enishi-ontology/citationCount])
+    (:invariant "A ResearchDocument marked isPublished must have a non-null submissionDate and a citationCount of zero or greater.")
+    (:meaning "Epistemic authority grounding the mathematical claims of the FCDB model"))
+
+  (class :fcdb-enishi-ontology/EnishiExample
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :fcdb-enishi-ontology/entityId)
+    (:required [:fcdb-enishi-ontology/entityId :fcdb-enishi-ontology/exampleName :fcdb-enishi-ontology/demonstratedCapability :fcdb-enishi-ontology/isRunnable :fcdb-enishi-ontology/estimatedRuntimeSec :fcdb-enishi-ontology/lastVerifiedTimestamp])
+    (:invariant "An EnishiExample with isRunnable set to true must have a lastVerifiedTimestamp within the current calendar year.")
+    (:meaning "Executable demonstration of a query language or validation capability"))
+
+  (relation :fcdb-enishi-ontology/crateSupportsQueryLanguage
+    (:from :fcdb-enishi-ontology/EnishiCrate)
+    (:to :fcdb-enishi-ontology/QueryLanguage)
+    (:foreign-key :fcdb-enishi-ontology/entityId))
+
+  (relation :fcdb-enishi-ontology/validationRunCoversCrate
+    (:from :fcdb-enishi-ontology/ValidationRun)
+    (:to :fcdb-enishi-ontology/EnishiCrate)
+    (:foreign-key :fcdb-enishi-ontology/entityId))
+
+  (relation :fcdb-enishi-ontology/researchDocumentDescribesCrate
+    (:from :fcdb-enishi-ontology/ResearchDocument)
+    (:to :fcdb-enishi-ontology/EnishiCrate)
+    (:foreign-key :fcdb-enishi-ontology/entityId))
+
+  (relation :fcdb-enishi-ontology/exampleDemonstratesLanguage
+    (:from :fcdb-enishi-ontology/EnishiExample)
+    (:to :fcdb-enishi-ontology/QueryLanguage)
+    (:foreign-key :fcdb-enishi-ontology/entityId))
+
+  (relation :fcdb-enishi-ontology/deploymentArtifactHostsCrate
+    (:from :fcdb-enishi-ontology/DeploymentArtifact)
+    (:to :fcdb-enishi-ontology/EnishiCrate)
+    (:foreign-key :fcdb-enishi-ontology/entityId))
+
+  (cross-relation :fcdb-enishi-ontology/fcdbEnishiOntologyToRepositoryAnchor
+    (:from :fcdb-enishi-ontology/EnishiCrate)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :fcdb-enishi-ontology/repositoryAnchorId))
+
+  (cross-relation :fcdb-enishi-ontology/fcdbEnishiOntologyToCanonicalParent
+    (:from :fcdb-enishi-ontology/EnishiCrate)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :fcdb-enishi-ontology/canonicalTargetId))
+
+  (action :fcdb-enishi-ontology/register-enishi-crate
+    (:target :fcdb-enishi-ontology/EnishiCrate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new Rust crate from the FCDB workspace into the ontology, capturing its Cargo metadata and build status."))
+
+  (action :fcdb-enishi-ontology/execute-validation-run
+    (:target :fcdb-enishi-ontology/ValidationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a full validation run across mathematical properties, performance benchmarks, and SHACL shape conformance for the specified crates."))
+
+  (action :fcdb-enishi-ontology/promote-deployment-artifact
+    (:target :fcdb-enishi-ontology/DeploymentArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a deployment artifact from staging to production, updating replica counts and ingress configuration."))
+
+  (action :fcdb-enishi-ontology/publish-research-document
+    (:target :fcdb-enishi-ontology/ResearchDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a research document as published and records the submission date and venue information."))
+
+  (action :fcdb-enishi-ontology/verify-enishi-example
+    (:target :fcdb-enishi-ontology/EnishiExample)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compiles and executes an example to confirm it runs without error, updating the last verified timestamp."))
+
+)
